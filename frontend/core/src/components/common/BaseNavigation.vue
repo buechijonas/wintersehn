@@ -102,6 +102,7 @@ import { icons } from '@core/assets/icons.js'
 import { isNavDrawerOpen } from '@core/lib/navDrawer.js'
 import { useAuthStore } from '@core/stores/auth.js'
 import { appSwitchTargets } from '@core/lib/appSwitch.js'
+import { visibleNavigationItems } from '@core/lib/navigation.js'
 import { lockedTarget } from '@core/router/index.js'
 
 export default {
@@ -128,9 +129,7 @@ export default {
       return this.app.displayName(this.authStore.user)
     },
     navigationItems() {
-      return this.app.navigationItems.filter(
-        (item) => !item.requiresAuth || this.authStore.isAuthenticated,
-      )
+      return visibleNavigationItems(this.app.navigationItems, this.authStore.user)
     },
     appSwitches() {
       return appSwitchTargets(this.app, this.authStore.user)

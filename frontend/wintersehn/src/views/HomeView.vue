@@ -1,11 +1,16 @@
 <template>
-  <div class="mx-auto flex w-full max-w-240 flex-1 flex-col gap-10 px-6 pt-10 pb-16">
-    <section class="flex flex-col gap-3">
+  <div class="mx-auto flex w-full max-w-240 flex-1 flex-col gap-14 px-6 pt-16 pb-16">
+    <section class="flex flex-col gap-6">
       <p class="text-sm font-medium text-primary">Portfolio</p>
-      <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">
-        {{ app.displayName(authStore.user) }}
-      </h1>
-      <p class="max-w-150 text-lg text-wntrs-slate">{{ intro }}</p>
+      <div class="flex items-center gap-6 sm:gap-8">
+        <img :src="profile.avatar" alt="" class="size-24 shrink-0 rounded-full sm:size-32" />
+        <div class="flex min-w-0 flex-col gap-2">
+          <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">
+            {{ app.displayName(authStore.user) }}
+          </h1>
+          <p class="text-lg text-wntrs-muted">{{ profile.handle }}</p>
+        </div>
+      </div>
     </section>
 
     <p v-if="error" class="text-sm text-error">{{ error }}</p>
@@ -14,7 +19,7 @@
       <div v-for="n in 4" :key="n" class="skeleton h-40"></div>
     </div>
 
-    <template v-else>
+    <div v-else class="flex flex-col gap-6">
       <section class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <BaseCard v-for="stat in dashboard.stats" :key="stat.label" class="flex flex-col gap-1 p-4">
           <span class="font-display text-3xl font-bold text-wntrs-title">
@@ -44,20 +49,8 @@
           <SectionTitle title="Medium" to="/news" />
           <RecommendationCard :item="dashboard.medium" class="flex-1" />
         </section>
-
-        <section v-if="dashboard.retrospect" class="flex flex-col gap-2">
-          <SectionTitle title="Rückblick" to="/cv" />
-          <BaseCard class="flex flex-1 flex-col gap-1 p-4">
-            <span class="text-xs text-wntrs-muted">
-              {{ retrospectLabel }} · {{ dashboard.retrospect.year }} ·
-              {{ dashboard.retrospect.section }}
-            </span>
-            <span class="font-medium">{{ dashboard.retrospect.title }}</span>
-            <span class="text-sm text-wntrs-muted">{{ dashboard.retrospect.description }}</span>
-          </BaseCard>
-        </section>
       </div>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -81,14 +74,10 @@ export default {
     dashboard() {
       return useDashboardStore().dashboard
     },
-    intro() {
+    profile() {
       return this.authStore.user?.verified
-        ? 'Persönliches Portfolio mit Lebenslauf, Projekten, Reisen und Medien.'
-        : 'Artikel, Projekte und Kanäle an einem Ort.'
-    },
-    retrospectLabel() {
-      const years = this.dashboard.retrospect.years_ago
-      return years === 1 ? 'Vor einem Jahr' : `Vor ${years} Jahren`
+        ? { avatar: '/profiles/buechijonas.png', handle: '@buechijonas' }
+        : { avatar: '/profiles/wintersehn.png', handle: '@wintersehn' }
     },
   },
   mounted() {

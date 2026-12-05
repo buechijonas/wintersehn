@@ -88,7 +88,7 @@ class DashboardViewSet(BaseViewSet):
     permission_classes = [AllowAny]
 
     def list(self, request):
-        return Response(DashboardSerializer(dashboard(request.user)).data)
+        return Response(DashboardSerializer(dashboard()).data)
 
 
 class UploadViewSet(BaseViewSet):

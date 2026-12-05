@@ -11,6 +11,7 @@ VIEW_PERMISSIONS = {
     "ethos": "content.view_ethos",
     "cv": "content.view_cv",
     "countries": "content.view_countries",
+    "engineering": "content.view_engineering",
 }
 CRUD_KEYS = ["about", "ethos", "cv", "countries", "media"]
 EDIT_VERBS = ["add", "change", "delete"]
@@ -43,6 +44,7 @@ class SiteContent(BaseModel):
         permissions = [
             ("view_admin", "Can view the admin panel"),
             ("view_monolith", "Can view Monolith"),
+            ("view_engineering", "Can view Engineering"),
             ("add_about", "Can create Über mich entries"),
             ("view_about", "Can view Über mich"),
             ("change_about", "Can update Über mich"),

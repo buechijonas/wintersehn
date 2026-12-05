@@ -1,7 +1,5 @@
 import random
 
-from django.utils import timezone
-
 from .footprint import footprint, privacy_section
 from .models import SiteContent
 
@@ -29,25 +27,9 @@ def alternatives():
     return [item for item in section_items("apps") if item.get("replaces")]
 
 
-def retrospects():
-    year = timezone.localdate().year
-    return [
-        {**entry, "section": item["label"], "years_ago": year - int(entry["year"])}
-        for section in SiteContent.objects.data("cv", [])
-        for item in section["items"]
-        for entry in item.get("timeline", [])
-        if entry["year"].isdigit() and int(entry["year"]) < year
-    ]
-
-
-def channels():
-    groups = SiteContent.objects.data("media", [])
-    return [
-        item
-        for group in groups
-        if not group.get("requiresAuth")
-        for item in group["items"]
-    ]
+def replaced():
+    names = {service["name"] for item in alternatives() for service in item["replaces"]}
+    return list(names)
 
 
 def reduction():
@@ -63,18 +45,15 @@ def count(singular, plural, items):
     return stat(singular if len(items) == 1 else plural, len(items))
 
 
-def dashboard(user):
+def dashboard():
     return {
         "now": SiteContent.objects.data("now", []),
         "stats": [
-            count("Artikel", "Artikeln", SiteContent.objects.data("article", [])),
-            count("Kanal", "Kanäle", channels()),
-            count("Alternative", "Alternativen", alternatives()),
+            count("Medium", "Medien", section_items("news")),
+            count("App", "Apps", section_items("apps")),
+            count("ersetzter Dienst", "ersetzte Dienste", replaced()),
             stat("weniger Datenspur", reduction(), "%"),
         ],
-        "retrospect": (
-            pick(retrospects()) if user.has_perm("content.view_cv") else None
-        ),
         "alternative": pick(alternatives()),
         "medium": pick(section_items("news")),
     }

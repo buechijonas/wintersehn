@@ -6,6 +6,7 @@ from .models import CRUD_KEYS, SiteContent
 MANAGED_PERMISSIONS = [
     "view_admin",
     "view_monolith",
+    "view_engineering",
     "change_sitecontent",
     *[
         f"{verb}_{key}"
