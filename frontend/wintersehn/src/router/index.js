@@ -148,7 +148,11 @@ const router = createRouter({
       path: '/engineering',
       name: 'engineering',
       component: EngineeringView,
-      meta: { activeNavigation: 'engineering' },
+      meta: {
+        requiresAuth: true,
+        permission: 'can_view_engineering',
+        activeNavigation: 'engineering',
+      },
     },
     {
       path: '/impressum',

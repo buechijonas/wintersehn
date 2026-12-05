@@ -44,6 +44,7 @@
 import { RouterLink } from 'vue-router'
 import AppIcon from '@core/components/common/AppIcon.vue'
 import CipherText from '@core/components/common/CipherText.vue'
+import { visibleNavigationItems } from '@core/lib/navigation.js'
 import { useAuthStore } from '@core/stores/auth.js'
 import { lockedTarget } from '@core/router/index.js'
 
@@ -62,9 +63,7 @@ export default {
       return useAuthStore()
     },
     items() {
-      const items = this.app.navigationItems.filter(
-        (item) => !item.requiresAuth || this.authStore.isAuthenticated,
-      )
+      const items = visibleNavigationItems(this.app.navigationItems, this.authStore.user)
       const admin = this.app.hasAdmin && this.authStore.user?.can_view_admin
       return admin ? [...items, ADMIN_ITEM] : items
     },

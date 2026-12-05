@@ -35,7 +35,13 @@ export const navigationItems = [
   { key: 'projects', label: 'Projekte', icon: 'box-open-full', to: '/projects' },
   { key: 'news', label: 'Medien', icon: 'newspaper', to: '/news' },
   { key: 'article', label: 'Artikeln', icon: 'blog-text', to: '/article' },
-  { key: 'engineering', label: 'Engineering', icon: 'code-simple', to: '/engineering' },
+  {
+    key: 'engineering',
+    label: 'Engineering',
+    icon: 'code-simple',
+    to: '/engineering',
+    permission: 'can_view_engineering',
+  },
   { key: 'media', label: 'Kanäle', icon: 'network-analytic', to: '/media' },
   {
     key: 'donate',
