@@ -62,13 +62,21 @@ const router = createRouter({
       path: '/article',
       name: 'article',
       component: ArticleView,
-      meta: { activeNavigation: 'article' },
+      meta: {
+        requiresAuth: true,
+        permission: 'can_view_article',
+        activeNavigation: 'article',
+      },
     },
     {
       path: '/article/:slug',
       name: 'article-post',
       component: ArticlePostView,
-      meta: { activeNavigation: 'article' },
+      meta: {
+        requiresAuth: true,
+        permission: 'can_view_article',
+        activeNavigation: 'article',
+      },
     },
     {
       path: '/news',

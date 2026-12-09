@@ -34,7 +34,13 @@ export const navigationItems = [
   },
   { key: 'projects', label: 'Projekte', icon: 'box-open-full', to: '/projects' },
   { key: 'news', label: 'Medien', icon: 'newspaper', to: '/news' },
-  { key: 'article', label: 'Artikeln', icon: 'blog-text', to: '/article' },
+  {
+    key: 'article',
+    label: 'Artikeln',
+    icon: 'blog-text',
+    to: '/article',
+    permission: 'can_view_article',
+  },
   {
     key: 'engineering',
     label: 'Engineering',
