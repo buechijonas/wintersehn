@@ -366,6 +366,7 @@ class SiteContentTests(APITestCase):
         )
 
     def test_article_markdown_is_rendered_safely(self):
+        self.client.force_authenticate(create_user("viewer", "view_article"))
         response = self.client.get("/api/content/article/")
         self.assertEqual(response.data["html"], {"start": "<p><strong>Hallo</strong> </p>"})
 
@@ -378,6 +379,11 @@ class SiteContentTests(APITestCase):
         self.assertEqual(self.client.get("/api/content/engineering/").status_code, 403)
         self.client.force_authenticate(create_user("viewer", "view_engineering"))
         self.assertEqual(self.client.get("/api/content/engineering/").status_code, 200)
+
+    def test_article_needs_permission(self):
+        self.assertEqual(self.client.get("/api/content/article/").status_code, 403)
+        self.client.force_authenticate(create_user("viewer", "view_article"))
+        self.assertEqual(self.client.get("/api/content/article/").status_code, 200)
 
     def test_media_hides_work_groups_without_permission(self):
         titles = [
