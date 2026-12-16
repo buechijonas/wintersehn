@@ -23,6 +23,8 @@
 
 @theme {
   --color-wntrs-highlight: #f0dbe3;
+  --font-display: "Manrope", sans-serif;
+  --color-wntrs-title: #202c46;
 }
 
 :root {
@@ -32,6 +34,7 @@
 
 [data-theme="dark"] {
   --color-wntrs-highlight: #3d2530;
+  --color-wntrs-title: #c9d1e3;
   --icon-tint-primary: brightness(0) saturate(100%) invert(53%) sepia(25%) saturate(700%)
     hue-rotate(295deg) brightness(100%) contrast(95%);
 }
@@ -39,6 +42,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --color-wntrs-highlight: #3d2530;
+    --color-wntrs-title: #c9d1e3;
     --icon-tint-primary: brightness(0) saturate(100%) invert(53%) sepia(25%) saturate(700%)
       hue-rotate(295deg) brightness(100%) contrast(95%);
   }
