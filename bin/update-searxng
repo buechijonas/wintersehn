@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+COMPOSE_FILE="compose.prod.yml"
+COMPOSE=(docker compose -f "$COMPOSE_FILE")
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+  echo "error: $COMPOSE_FILE not found in $(pwd)." >&2
+  exit 1
+fi
+
+echo "==> Pulling the latest searxng image"
+"${COMPOSE[@]}" pull searxng
+
+echo "==> Recreating searxng if the image changed"
+"${COMPOSE[@]}" up -d --no-deps searxng
+
+echo "==> Removing dangling images"
+docker image prune -f >/dev/null
+
+echo "==> Done."
+docker inspect -f '{{.Config.Image}} {{.Image}}' "$("${COMPOSE[@]}" ps -q searxng)"

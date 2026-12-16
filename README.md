@@ -70,3 +70,17 @@ Local LUMON videos live in `lumon-media/` (ignored by git). `python manage.py sc
 bin/release        # builds and pushes the backend, proxy, SearXNG and Tor images
 ./deploy           # on the server: zero-downtime backend swap, then the other services
 ```
+
+## SearXNG nightly
+
+SearXNG ships as a rolling release without minor or patch versions, and the engines need its latest fixes to keep getting past blocks. The `searxng` workflow rebuilds the image from the newest upstream release every night at 01:00 UTC, on every push to `docker/searxng/` and on demand. It only pushes `:latest` and `:upstream-<version>` after a smoke test, and it needs the `DOCKERHUB_TOKEN` secret.
+
+On the server a systemd timer pulls the image and recreates SearXNG every day at 05:00 Zurich time:
+
+```sh
+cp bin/update-searxng /opt/wintersehn/
+cp bin/systemd/wintersehn-searxng-update.* /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now wintersehn-searxng-update.timer
+systemctl start wintersehn-searxng-update.service    # first run right away
+```
