@@ -80,8 +80,8 @@ if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
   exit 1
 fi
 
-sed -i '' -E "s/(\"version\": *\")[^\"]+(\")/\1$new_version\2/" frontend/portfolio/package.json
-git add frontend/portfolio/package.json
+sed -i '' -E "s/(\"version\": *\")[^\"]+(\")/\1$new_version\2/" frontend/portfolio/package.json frontend/search/package.json
+git add frontend/portfolio/package.json frontend/search/package.json
 git commit -m "chore: bump version to $tag"
 git push origin main
 
