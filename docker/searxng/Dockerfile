@@ -1,4 +1,6 @@
-FROM searxng/searxng:latest
+ARG SEARXNG_VERSION=latest
+
+FROM searxng/searxng:${SEARXNG_VERSION}
 
 COPY settings.yml settings.dev.yml configure.py /usr/local/searxng/config/
 COPY image_proxy_rewrite.py query_guard.py /usr/local/searxng/searx/plugins/
