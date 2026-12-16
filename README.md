@@ -13,7 +13,7 @@ backend/            Django project serving the API for all apps
   monolith/         encrypted dossiers, events, trust and sharing
 frontend/
   core/             shared layout, components, auth and settings (@core/…)
-  wintersehn/       wintersehn.ch
+  portfolio/        wintersehn.ch
   home/             home.wintersehn.ch
   search/           search.wintersehn.ch
   atlas/            atlas.wintersehn.ch

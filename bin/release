@@ -34,7 +34,7 @@ select bump in "patch" "minor" "major"; do
   esac
 done
 
-current_version="$(grep -m1 '"version"' frontend/wintersehn/package.json | sed -E 's/.*"version": *"([^"]+)".*/\1/')"
+current_version="$(grep -m1 '"version"' frontend/portfolio/package.json | sed -E 's/.*"version": *"([^"]+)".*/\1/')"
 IFS='.' read -r major minor patch <<<"$current_version"
 
 case "$bump" in
@@ -80,8 +80,8 @@ if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
   exit 1
 fi
 
-sed -i '' -E "s/(\"version\": *\")[^\"]+(\")/\1$new_version\2/" frontend/wintersehn/package.json
-git add frontend/wintersehn/package.json
+sed -i '' -E "s/(\"version\": *\")[^\"]+(\")/\1$new_version\2/" frontend/portfolio/package.json frontend/search/package.json
+git add frontend/portfolio/package.json frontend/search/package.json
 git commit -m "chore: bump version to $tag"
 git push origin main
 
@@ -94,7 +94,7 @@ docker buildx build --platform linux/amd64 \
 echo "==> Building and pushing proxy image"
 docker buildx build --platform linux/amd64 \
   --build-context core=./frontend/core \
-  --build-context wintersehn=./frontend/wintersehn \
+  --build-context portfolio=./frontend/portfolio \
   --build-context monolith=./frontend/monolith \
   --build-context search=./frontend/search \
   --build-context home=./frontend/home \
