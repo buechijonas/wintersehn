@@ -1,14 +1,14 @@
-FROM node:24-alpine AS wintersehn-build
+FROM node:24-alpine AS portfolio-build
 
 WORKDIR /app
 
-COPY --from=wintersehn package*.json ./
+COPY --from=portfolio package*.json ./
 
 RUN npm ci
 
-COPY --from=wintersehn index.html jsconfig.json vite.config.js ./
-COPY --from=wintersehn src ./src
-COPY --from=wintersehn public ./public
+COPY --from=portfolio index.html jsconfig.json vite.config.js ./
+COPY --from=portfolio src ./src
+COPY --from=portfolio public ./public
 COPY --from=core . /core
 
 RUN npm run build
@@ -90,7 +90,7 @@ RUN npm run build
 
 FROM caddy:2-alpine
 
-COPY --from=wintersehn-build /app/dist /srv/wintersehn
+COPY --from=portfolio-build /app/dist /srv/portfolio
 COPY --from=monolith-build /app/dist /srv/monolith
 COPY --from=search-build /app/dist /srv/search
 COPY --from=home-build /app/dist /srv/home

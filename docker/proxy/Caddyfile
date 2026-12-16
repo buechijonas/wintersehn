@@ -80,7 +80,7 @@
 			home /srv/home
 			atlas /srv/atlas
 			lumon /srv/lumon
-			default /srv/wintersehn
+			default /srv/portfolio
 		}
 		root * {app_root}
 		@assets path /assets/*

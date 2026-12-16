@@ -67,18 +67,18 @@ services:
       db:
         condition: service_healthy
 
-  wintersehn:
+  portfolio:
     build:
-      context: ./frontend/wintersehn
+      context: ./frontend/portfolio
 
     restart: unless-stopped
 
     command: npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
 
     volumes:
-      - ./frontend/wintersehn:/app
+      - ./frontend/portfolio:/app
       - ./frontend/core:/core
-      - wintersehn_node_modules:/app/node_modules
+      - portfolio_node_modules:/app/node_modules
 
     ports:
       - "5173:5173"
@@ -231,7 +231,7 @@ services:
 
 volumes:
   postgres_data:
-  wintersehn_node_modules:
+  portfolio_node_modules:
   monolith_node_modules:
   search_node_modules:
   home_node_modules:
