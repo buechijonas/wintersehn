@@ -27,6 +27,8 @@
 
 @theme {
   --color-wntrs-highlight: #e4e6e9;
+  --font-display: 'Manrope', sans-serif;
+  --color-wntrs-title: #202c46;
 }
 
 :root {
@@ -36,10 +38,12 @@
 
 [data-theme='dark'] {
   --color-wntrs-highlight: #2f363f;
+  --color-wntrs-title: #c9d1e3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --color-wntrs-highlight: #2f363f;
+    --color-wntrs-title: #c9d1e3;
   }
 }
