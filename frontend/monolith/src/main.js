@@ -1,3 +1,4 @@
+import '@fontsource/manrope/700.css'
 import './assets/main.css'
 import '@core/lib/theme.js'
 import '@core/lib/dyslexia.js'
