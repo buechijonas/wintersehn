@@ -84,3 +84,7 @@ systemctl daemon-reload
 systemctl enable --now wintersehn-searxng-update.timer
 systemctl start wintersehn-searxng-update.service    # first run right away
 ```
+
+## Security checks
+
+The `security` workflow audits every frontend with `npm audit` and the backend with `pip-audit` against the published CVEs and advisories. It runs on every pull request, on every push to `main` and every Monday, so new advisories for unchanged dependencies show up as well. A pull request with a known vulnerability fails the check.
