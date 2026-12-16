@@ -5,6 +5,9 @@
   >
     <SearchHeader v-if="$route.name !== 'results'" class="mt-5" />
     <RouterView />
+    <div class="fixed bottom-4 left-9 hidden text-xs font-light text-wntrs-muted lg:block">
+      Version {{ app.version }}
+    </div>
   </div>
 </template>
 
@@ -21,6 +24,7 @@ const PANIC_DELAY = 600
 export default {
   name: 'App',
   components: { RouterView, SearchHeader },
+  inject: ['app'],
   data() {
     return {
       hidden: false,
