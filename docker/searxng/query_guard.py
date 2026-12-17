@@ -47,6 +47,7 @@ class Query:
     def __init__(self, raw):
         self.text = normalize(raw)
         self.tokens = [deleet(token) for token in self.text.split()]
+        self.members = set(self.tokens)
         self.spaced = f" {' '.join(self.tokens)} "
         self.compact = "".join(self.tokens)
 
@@ -55,14 +56,25 @@ class Term:
     def __init__(self, raw):
         self.text = " ".join(deleet(token) for token in normalize(raw).split())
         self.compact = self.text.replace(" ", "")
-
-    def matches(self, query):
         if CJK.search(self.text):
-            return self.compact in query.compact
-        if " " in self.text:
-            return f" {self.text} " in query.spaced or self.inside(query)
-        if len(self.text) < EXACT_LENGTH:
-            return self.text in query.tokens
+            self.matches = self.match_cjk
+        elif " " in self.text:
+            self.matches = self.match_phrase
+        elif len(self.text) < EXACT_LENGTH:
+            self.matches = self.match_exact
+        else:
+            self.matches = self.match_prefix
+
+    def match_cjk(self, query):
+        return self.compact in query.compact
+
+    def match_phrase(self, query):
+        return f" {self.text} " in query.spaced or self.inside(query)
+
+    def match_exact(self, query):
+        return self.text in query.members
+
+    def match_prefix(self, query):
         return any(token.startswith(self.text) for token in query.tokens) or self.inside(query)
 
     def inside(self, query):
