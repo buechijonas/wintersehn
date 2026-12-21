@@ -11,7 +11,7 @@ from rest_framework.exceptions import ValidationError
 
 from commons import images
 
-THUMBNAIL_SIZES = {64, 128, 192}
+THUMBNAIL_SIZES = {64, 128, 192, 384, 576}
 MAX_UPLOAD_SIZE = 512 * 1024 * 1024
 MAX_DIMENSION = 2000
 FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp", "GIF": "gif"}
