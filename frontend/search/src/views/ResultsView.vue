@@ -173,19 +173,8 @@
           </p>
         </div>
 
-        <p
-          v-if="result.pending && result.results.length"
-          class="mt-6 flex items-center gap-2 text-sm text-wntrs-slate"
-        >
-          <span class="loading loading-dots loading-sm text-primary"></span>
-          Weitere Anbieter antworten noch.
-        </p>
-
         <template v-if="isInfinite">
-          <InfiniteSentinel
-            v-if="!result.done && !result.pending && !loadingMore"
-            @visible="loadMore"
-          />
+          <InfiniteSentinel v-if="!result.done && !loadingMore" @visible="loadMore" />
           <div v-if="loadingMore" class="flex justify-center mt-8">
             <span class="loading loading-dots text-primary"></span>
           </div>

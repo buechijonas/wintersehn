@@ -89,13 +89,17 @@ function toBlocked(answer) {
   return { message: answer.answer, link }
 }
 
+function toProvider(engine) {
+  return engine
+    .split(/[ .]/)[0]
+    .replace('wikicommons', 'wikipedia')
+    .replace('sepiasearch', 'peertube')
+    .replace('braveapi', 'brave')
+}
+
 function toFailure([engine, reason]) {
   return {
-    provider: engine
-      .split(/[ .]/)[0]
-      .replace('wikicommons', 'wikipedia')
-      .replace('sepiasearch', 'peertube')
-      .replace('braveapi', 'brave'),
+    provider: toProvider(engine),
     reason: reason.replace(/^(Suspended|Ausgesetzt): /, ''),
   }
 }
@@ -218,8 +222,9 @@ export const useSearchStore = defineStore('search', () => {
   }
 
   let latestSearch = 0
+  let networksLoad = null
 
-  async function fetchNetworks() {
+  async function loadNetworks() {
     const response = await fetch('/searxng/config', { credentials: 'same-origin' }).catch(
       () => null,
     )
@@ -230,6 +235,11 @@ export const useSearchStore = defineStore('search', () => {
     networks.value = names.some((name) => name.endsWith(' strict')) ? ['tor', 'strict'] : ['tor']
     braveApi.value = names.includes('braveapi')
     engineNames.value = names
+  }
+
+  function fetchNetworks() {
+    networksLoad ??= loadNetworks()
+    return networksLoad
   }
 
   function hasEngine(name) {
@@ -257,7 +267,7 @@ export const useSearchStore = defineStore('search', () => {
     const name = useBraveApi ? 'braveapi' : engines[provider]
     if (!name) return null
     const engine = network === 'tor' ? name : `${name} ${network}`
-    return !engineNames.value || engineNames.value.includes(engine) ? engine : null
+    return engineNames.value?.includes(engine) ? engine : null
   }
 
   function categoryProviders(category) {
@@ -269,12 +279,12 @@ export const useSearchStore = defineStore('search', () => {
     )
   }
 
-  async function fetchPage(q, pageno, engine) {
+  async function fetchPage(q, pageno, engines) {
     const params = new URLSearchParams({
       q,
       pageno,
       format: 'json',
-      engines: engine,
+      engines,
       language: settings.value.language,
       timeout_limit: settings.value.timeout,
     })
@@ -292,31 +302,52 @@ export const useSearchStore = defineStore('search', () => {
     return response.json()
   }
 
-  async function fetchNetworkPart(q, page, category, provider, network) {
-    const engine = engineName(category, provider, network)
-    const length = settings.value.pageLength
-    const pagenos = Array.from({ length }, (_, index) => (page - 1) * length + index + 1)
-    const pages = await Promise.all(pagenos.map((pageno) => fetchPage(q, pageno, engine)))
+  function toPart(data) {
     return {
-      results: pages
-        .flatMap((data) => data.results)
+      results: data.results
         .map(toResult)
         .map((item) => withHttpLinks(item, settings.value.httpLinks))
         .filter((item) => isVisible(item, settings.value)),
-      failures: pages.flatMap((data) => data.unresponsive_engines).map(toFailure),
-      suggestions: pages[0].suggestions,
-      blocked: toBlocked(pages[0].answers.find(({ category }) => category)),
+      failures: data.unresponsive_engines.map(toFailure),
+      suggestions: data.suggestions,
+      blocked: toBlocked(data.answers.find(({ category }) => category)),
+      answered: data.results.flatMap(({ engines }) => engines).map(toProvider),
     }
   }
 
-  async function fetchPart(q, page, category, provider) {
+  async function fetchParts(q, page, category, providers, network) {
+    const engines = providers.map((provider) => engineName(category, provider, network)).join(',')
+    const length = settings.value.pageLength
+    const pagenos = Array.from({ length }, (_, index) => (page - 1) * length + index + 1)
+    const pages = await Promise.all(pagenos.map((pageno) => fetchPage(q, pageno, engines)))
+    return pages.map(toPart)
+  }
+
+  async function fetchBundle(q, page, category, providers) {
     const network = activeNetwork()
-    const part = await fetchNetworkPart(q, page, category, provider, network)
     const fallback = fallbackNetwork(network)
-    if (part.results.length || !part.failures.length) return part
-    if (!fallback || !engineName(category, provider, fallback)) return part
-    const retry = await fetchNetworkPart(q, page, category, provider, fallback)
-    return retry.results.length ? retry : part
+    const parts = await fetchParts(q, page, category, providers, network)
+    const primary = combineParts(parts)
+    const answered = parts.flatMap((part) => part.answered)
+    const failed = parts.flatMap((part) => part.failures).map(({ provider }) => provider)
+    const missing = fallback
+      ? providers.filter(
+          (provider) =>
+            failed.includes(provider) &&
+            !answered.includes(provider) &&
+            engineName(category, provider, fallback),
+        )
+      : []
+    if (!missing.length) return { primary, complete: Promise.resolve(primary) }
+    const kept = parts.map((part) => ({
+      ...part,
+      failures: part.failures.filter(({ provider }) => !missing.includes(provider)),
+    }))
+    const complete = fetchParts(q, page, category, missing, fallback).then(
+      (retried) => combineParts([...kept, ...retried]),
+      () => primary,
+    )
+    return { primary, complete }
   }
 
   async function rateHosts(items) {
@@ -335,65 +366,43 @@ export const useSearchStore = defineStore('search', () => {
     pendingHosts.value = pendingHosts.value.filter((host) => !hosts.includes(host))
   }
 
-  function cachedPart(q, page, category, provider) {
-    const key = JSON.stringify([q, page, category, provider, settings.value])
+  function cachedBundle(q, page, category, providers) {
+    const key = JSON.stringify([q, page, category, settings.value])
     const hit = resultCache.get(key)
     if (hit && Date.now() - hit.time < CACHE_TTL) return hit.promise
-    const promise = fetchPart(q, page, category, provider)
+    const promise = fetchBundle(q, page, category, providers)
     resultCache.set(key, { promise, time: Date.now() })
     promise
-      .then((part) => part.results.length || resultCache.delete(key))
+      .then(({ complete }) => complete)
+      .then((body) => body.results.length || resultCache.delete(key))
       .catch(() => resultCache.delete(key))
-    return promise.catch((error) => ({
-      error,
-      results: [],
-      failures: [{ provider, reason: error.message }],
-      suggestions: [],
-      blocked: null,
-    }))
+    return promise
   }
 
-  function fetchParts(q, page, category) {
+  async function fetchStages(q, page, category) {
+    await fetchNetworks()
     const providers = categoryProviders(category)
     if (!providers.length) throw new Error('Für diese Kategorie ist kein Suchanbieter aktiv.')
-    return providers.map((provider) => cachedPart(q, page, category, provider))
+    const stages = await cachedBundle(q, page, category, providers)
+    return { providers, ...stages }
   }
 
   async function fetchAll(q, page, category) {
-    const parts = await Promise.all(fetchParts(q, page, category))
-    if (parts.every(({ error }) => error)) throw parts[0].error
-    const providers = categoryProviders(category)
-    return { query: q, page, category, providers, ...combineParts(parts), pending: 0 }
+    const { providers, complete } = await fetchStages(q, page, category)
+    return { query: q, page, category, providers, ...(await complete) }
   }
 
   async function search(q, page = 1, category = 'general') {
     const current = ++latestSearch
     query.value = q
-    const parts = fetchParts(q, page, category)
-    const arrived = []
-    const shown = parts.map((promise) =>
-      promise.then((part) => {
-        arrived.push(part)
-        if (current !== latestSearch) return
-        const pending = parts.length - arrived.length
-        const body = combineParts(arrived)
-        result.value = {
-          query: q,
-          page,
-          category,
-          providers: categoryProviders(category),
-          ...body,
-          pending,
-          done: !pending && !body.results.length,
-        }
-        rateHosts(part.results)
-      }),
-    )
-    const firstResults = parts.map((promise) =>
-      promise.then((part) => part.results.length || Promise.reject(part.error)),
-    )
-    await Promise.any(firstResults).catch(() => Promise.all(shown))
-    if (arrived.every(({ error }) => error)) throw arrived[0].error
+    const { providers, primary, complete } = await fetchStages(q, page, category)
+    const show = (body) => {
+      if (current !== latestSearch) return
+      result.value = { query: q, page, category, providers, ...body, done: !body.results.length }
+      rateHosts(body.results)
+    }
+    if (primary.results.length) show(primary)
+    show(await complete)
   }
 
   async function similarImages(item, page) {
