@@ -34,11 +34,11 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend")
 )
 
 CSRF_TRUSTED_ORIGINS = os.getenv(
-    "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:7121,http://127.0.0.1:7121"
 ).split(",")
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
-MONOLITH_URL = os.getenv("MONOLITH_URL", "http://localhost:5172")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:7121")
+MONOLITH_URL = os.getenv("MONOLITH_URL", "http://localhost:7123")
 
 GOVEX_PUBLIC_URL = os.getenv("GOVEX_PUBLIC_URL")
 GOVEX_ACCOUNT_URL = os.getenv("GOVEX_ACCOUNT_URL")

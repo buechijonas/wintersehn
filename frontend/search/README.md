@@ -6,7 +6,7 @@ The backend (`backend/search`) stores the settings in the account if wanted, enf
 
 ```sh
 npm install
-npm run dev   # http://localhost:5171
+npm run dev   # http://localhost:7122
 ```
 
 ## Networks

@@ -4,5 +4,5 @@ Frontend for monolith.wintersehn.ch: dossiers about people with relationships, e
 
 ```sh
 npm install
-npm run dev   # http://localhost:5172
+npm run dev   # http://localhost:7123
 ```

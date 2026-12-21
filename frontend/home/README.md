@@ -4,5 +4,5 @@ Frontend for home.wintersehn.ch. Lists all apps as cards and links to them. Only
 
 ```sh
 npm install
-npm run dev   # http://localhost:5170
+npm run dev   # http://localhost:7124
 ```

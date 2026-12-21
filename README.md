@@ -39,13 +39,13 @@ docker compose exec backend python manage.py test
 
 | App        | URL                   |
 | ---------- | --------------------- |
-| atlas      | http://localhost:5169 |
-| home       | http://localhost:5170 |
-| search     | http://localhost:5171 |
-| monolith   | http://localhost:5172 |
-| wintersehn | http://localhost:5173 |
-| lumon      | http://localhost:5177 |
-| backend    | http://localhost:8000 |
+| backend    | http://localhost:7120 |
+| wintersehn | http://localhost:7121 |
+| search     | http://localhost:7122 |
+| monolith   | http://localhost:7123 |
+| home       | http://localhost:7124 |
+| atlas      | http://localhost:7125 |
+| lumon      | http://localhost:7126 |
 
 Local LUMON videos live in `lumon-media/` (ignored by git). `python manage.py scan_media` registers files copied there by hand, `python manage.py warm_catalog` preloads the catalog cache.
 
