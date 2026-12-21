@@ -14,7 +14,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         codenames = ["change_sitecontent"] + [
             f"{verb}_{key}"
-            for key in ("about", "ethos", "cv", "countries", "media")
+            for key in ("about", "ethos", "cv", "countries", "literature", "media")
             for verb in ("add", "view", "change", "delete")
         ]
         permissions = Permission.objects.filter(

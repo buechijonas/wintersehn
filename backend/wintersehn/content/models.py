@@ -13,8 +13,10 @@ VIEW_PERMISSIONS = {
     "countries": "content.view_countries",
     "engineering": "content.view_engineering",
     "article": "content.view_article",
+    "news": "content.view_news",
+    "literature": "content.view_literature",
 }
-CRUD_KEYS = ["about", "ethos", "cv", "countries", "media"]
+CRUD_KEYS = ["about", "ethos", "cv", "countries", "literature", "media"]
 EDIT_VERBS = ["add", "change", "delete"]
 LEGAL_KEYS = ["impressum", "privacy", "cookies", "terms", "disclaimer"]
 ADDRESS_PLACEHOLDER = "[[address]]"
@@ -47,6 +49,7 @@ class SiteContent(BaseModel):
             ("view_monolith", "Can view Monolith"),
             ("view_engineering", "Can view Engineering"),
             ("view_article", "Can view Artikeln"),
+            ("view_news", "Can view Medien"),
             ("add_about", "Can create Über mich entries"),
             ("view_about", "Can view Über mich"),
             ("change_about", "Can update Über mich"),
@@ -63,6 +66,10 @@ class SiteContent(BaseModel):
             ("view_countries", "Can view Länder"),
             ("change_countries", "Can update Länder"),
             ("delete_countries", "Can delete Länder entries"),
+            ("add_literature", "Can create Literatur entries"),
+            ("view_literature", "Can view Literatur"),
+            ("change_literature", "Can update Literatur"),
+            ("delete_literature", "Can delete Literatur entries"),
             ("add_media", "Can create Medien entries"),
             ("view_media", "Can view Medien (Arbeit)"),
             ("change_media", "Can update Medien (Arbeit)"),
@@ -106,6 +113,14 @@ class SiteContent(BaseModel):
     def html(self):
         if self.key == "article":
             return {post["slug"]: markdown.render(post["body"]) for post in self.data}
+        if self.key == "literature":
+            return {
+                section["key"]: {
+                    item["slug"]: markdown.render(item["body"])
+                    for item in section["items"]
+                }
+                for section in self.data
+            }
         if self.key in LEGAL_KEYS:
             return self.legal_html()
         return None
