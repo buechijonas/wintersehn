@@ -39,6 +39,7 @@ export default {
             { icon: 'computer-science', label: 'Engineering', to: '/admin/engineering' },
             { icon: 'cover-letter', label: 'Lebenslauf', to: '/admin/cv' },
             { icon: 'destination', label: 'Länder', to: '/admin/countries' },
+            { icon: 'research', label: 'Literatur', to: '/admin/literature' },
             { icon: 'job_resume/application', label: 'Artikeln', to: '/admin/article' },
             { icon: 'social-media', label: 'Kanäle', to: '/admin/media' },
           ],
