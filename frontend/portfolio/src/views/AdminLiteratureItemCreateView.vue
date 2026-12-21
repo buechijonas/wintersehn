@@ -7,7 +7,24 @@
       <BaseCard v-if="section" class="p-6">
         <form class="fieldset" @submit.prevent="save">
           <label class="label" for="literature-item-name">Name</label>
-          <input id="literature-item-name" v-model="name" type="text" class="input w-full" required />
+          <div class="flex gap-2">
+            <input
+              id="literature-item-name"
+              v-model="name"
+              type="text"
+              class="input w-full"
+              required
+              @keydown.enter.prevent="searchCovers"
+            />
+            <BaseButton type="button" @click="searchCovers">Cover suchen</BaseButton>
+          </div>
+          <LiteratureCoverSearch
+            v-if="query"
+            :section="section.key"
+            :query="query"
+            class="mt-4"
+            @picked="onPicked"
+          />
 
           <template v-if="section.subtitle">
             <label class="label mt-4" for="literature-item-subtitle">{{ section.subtitle }}</label>
@@ -45,6 +62,7 @@ import BaseButton from '@core/components/common/BaseButton.vue'
 import AppIcon from '@core/components/common/AppIcon.vue'
 import CancelButton from '@core/components/common/CancelButton.vue'
 import ImageUploadField from '@core/components/common/ImageUploadField.vue'
+import LiteratureCoverSearch from '@/components/common/LiteratureCoverSearch.vue'
 import { uniqueSlug } from '@core/lib/slug.js'
 import asyncActionMixin from '@core/mixins/asyncActionMixin.js'
 import literatureRouteMixin from '@/mixins/literatureRouteMixin.js'
@@ -58,6 +76,7 @@ export default {
     AppIcon,
     CancelButton,
     ImageUploadField,
+    LiteratureCoverSearch,
   },
   mixins: [asyncActionMixin, literatureRouteMixin],
   data() {
@@ -65,6 +84,7 @@ export default {
       name: '',
       subtitle: '',
       thumbnail: '',
+      query: '',
     }
   },
   computed: {
@@ -77,6 +97,15 @@ export default {
     },
   },
   methods: {
+    searchCovers() {
+      this.query = this.name.trim()
+    },
+    onPicked({ name, subtitle, thumbnail }) {
+      this.name = name
+      this.subtitle = subtitle
+      this.thumbnail = thumbnail
+      this.query = ''
+    },
     onThumbnailUploaded(urls) {
       this.thumbnail = urls[0]
     },
@@ -99,7 +128,7 @@ export default {
         i === this.sectionIndex ? { ...s, items: [...s.items, item] } : s,
       )
       await this.runAction(() => this.contentStore.saveContent('literature', data))
-      if (!this.error) this.$router.push(`/admin/literature/${this.section.key}/${slug}`)
+      if (!this.error) this.$router.push('/admin/literature')
     },
   },
 }

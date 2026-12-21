@@ -3,6 +3,7 @@ from rest_framework import serializers
 from commons.serializers import BaseModelSerializer
 
 from .countries import COUNTRY_CODES, COUNTRY_POINTS
+from .covers import SOURCES, is_allowed
 from .models import Destination, SiteContent
 from .validators import validate_links
 
@@ -141,3 +142,17 @@ class DashboardSerializer(serializers.Serializer):
     stats = StatSerializer(many=True)
     alternative = AlternativeSerializer(allow_null=True)
     medium = MediumSerializer(allow_null=True)
+
+
+class CoverSearchSerializer(serializers.Serializer):
+    section = serializers.ChoiceField(choices=list(SOURCES))
+    q = serializers.CharField(min_length=2, max_length=100)
+
+
+class CoverImportSerializer(serializers.Serializer):
+    url = serializers.URLField()
+
+    def validate_url(self, url):
+        if not is_allowed(url):
+            raise serializers.ValidationError("Diese Bildquelle ist nicht erlaubt.")
+        return url

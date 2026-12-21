@@ -11,12 +11,13 @@ from commons.permissions import ActionPermission, IsAdmin
 from commons.serializers import MarkdownPreviewSerializer
 from commons.views import BaseViewSet, CreateModelMixin, UpdateModelMixin
 
-from . import images
+from . import covers, images
 from .dashboard import dashboard
 from .footprint import footprint, privacy_section
 from .models import Destination, SiteContent
 from .permissions import (
     CountriesPermission,
+    LiteratureEditPermission,
     SiteContentPermission,
     UploadPermission,
 )
@@ -24,6 +25,8 @@ from .rbac import managed_permissions_queryset
 from .rbac_serializers import PermissionModelSerializer, RoleModelSerializer
 from .serializers import (
     CountryMapSerializer,
+    CoverImportSerializer,
+    CoverSearchSerializer,
     DashboardSerializer,
     DestinationModelSerializer,
     FootprintSerializer,
@@ -99,6 +102,21 @@ class UploadViewSet(BaseViewSet):
         upload = request.FILES.get("file")
         if not upload:
             raise ValidationError({"detail": "Keine Datei erhalten."})
+        return Response({"url": images.store(upload)}, status=201)
+
+
+class LiteratureCoverViewSet(BaseViewSet):
+    permission_classes = [IsAuthenticated, LiteratureEditPermission]
+
+    def list(self, request):
+        serializer = CoverSearchSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        return Response(covers.search(**serializer.validated_data))
+
+    def create(self, request):
+        serializer = CoverImportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        upload = covers.download(serializer.validated_data["url"])
         return Response({"url": images.store(upload)}, status=201)
 
 

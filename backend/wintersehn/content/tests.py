@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import Mock, patch
 
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -385,7 +386,9 @@ class SiteContentTests(APITestCase):
     def test_article_markdown_is_rendered_safely(self):
         self.client.force_authenticate(create_user("viewer", "view_article"))
         response = self.client.get("/api/content/article/")
-        self.assertEqual(response.data["html"], {"start": "<p><strong>Hallo</strong> </p>"})
+        self.assertEqual(
+            response.data["html"], {"start": "<p><strong>Hallo</strong> </p>"}
+        )
 
     def test_restricted_content_needs_permission(self):
         self.assertEqual(self.client.get("/api/content/cv/").status_code, 403)
@@ -516,6 +519,190 @@ class UploadTests(APITestCase):
         self.assertEqual(
             self.client.get(f"/api/content/images/{name}/?size=65").status_code, 404
         )
+
+
+def remote(payload=None, headers=None, content=b"", location=None):
+    response = Mock(content=content, headers=headers or {}, is_redirect=bool(location))
+    response.json.return_value = payload
+    if location:
+        response.headers["Location"] = location
+    return response
+
+
+def page(title, index, item):
+    return {
+        "title": title,
+        "index": index,
+        "thumbnail": {"source": "https://upload.wikimedia.org/a.jpg"},
+        "pageprops": {"wikibase_item": item},
+    }
+
+
+def entity(**claims):
+    return {
+        "claims": {
+            prop: [
+                {"mainsnak": {"datavalue": {"value": {"id": item}}}} for item in items
+            ]
+            for prop, items in claims.items()
+        }
+    }
+
+
+def label(value):
+    return {"labels": {"en": {"value": value}}}
+
+
+class LiteratureCoverTests(APITestCase):
+    URL = "/api/content/literature/covers/"
+
+    def setUp(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from django.test import override_settings
+
+        self.root = TemporaryDirectory()
+        self.addCleanup(self.root.cleanup)
+        self.enterContext(override_settings(MEDIA_ROOT=Path(self.root.name)))
+        self.client.force_authenticate(create_user("editor", "change_literature"))
+
+    def test_search_needs_literature_permission(self):
+        self.client.force_authenticate(create_user("viewer", "view_literature"))
+        self.assertEqual(
+            self.client.get(self.URL, {"section": "books", "q": "dune"}).status_code,
+            403,
+        )
+        self.client.force_authenticate(create_user("cv_editor", "change_cv"))
+        self.assertEqual(
+            self.client.post(self.URL, {"url": "https://x.org/a.png"}).status_code, 403
+        )
+
+    def test_search_rejects_unknown_section(self):
+        response = self.client.get(self.URL, {"section": "music", "q": "dune"})
+        self.assertEqual(response.status_code, 400)
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_books_skip_hits_without_cover(self, fetch):
+        fetch.return_value = remote(
+            {
+                "docs": [
+                    {"title": "Dune", "author_name": ["Frank Herbert"], "cover_i": 7},
+                    {"title": "Ohne Cover", "author_name": ["X"]},
+                ]
+            }
+        )
+        response = self.client.get(self.URL, {"section": "books", "q": "dune"})
+        self.assertEqual(
+            response.data,
+            [
+                {
+                    "name": "Dune",
+                    "subtitle": "Frank Herbert",
+                    "cover": "https://covers.openlibrary.org/b/id/7-L.jpg",
+                }
+            ],
+        )
+
+    def lookup(self, fetch, section, pages, entities, names=None):
+        fetch.side_effect = [
+            remote({"query": {"pages": pages}}),
+            remote({"entities": entities}),
+            remote({"entities": names or {}}),
+        ]
+        response = self.client.get(self.URL, {"section": section, "q": "suche"})
+        return [(entry["name"], entry["subtitle"]) for entry in response.data]
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_films_keep_only_films_and_fill_director(self, fetch):
+        results = self.lookup(
+            fetch,
+            "films",
+            [
+                page("Inception (2010 film)", 1, "Q1"),
+                page("Christopher Nolan", 2, "Q3"),
+            ],
+            {
+                "Q1": entity(P31=["Q11424"], P57=["Q3"]),
+                "Q3": entity(P31=["Q5"]),
+            },
+            {"Q3": label("Christopher Nolan")},
+        )
+        self.assertEqual(results, [("Inception", "Christopher Nolan")])
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_films_accept_series(self, fetch):
+        results = self.lookup(
+            fetch,
+            "films",
+            [page("Breaking Bad", 1, "Q1")],
+            {"Q1": entity(P31=["Q5398426"], P449=["Q4"])},
+            {"Q4": label("AMC")},
+        )
+        self.assertEqual(results, [("Breaking Bad", "AMC")])
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_games_keep_only_video_games_with_publisher(self, fetch):
+        results = self.lookup(
+            fetch,
+            "games",
+            [page("Film", 1, "Q1"), page("Spiel (video game)", 2, "Q2")],
+            {
+                "Q1": entity(P31=["Q11424"]),
+                "Q2": entity(P31=["Q7889"], P123=["Q5"]),
+            },
+            {"Q5": label("CD Projekt")},
+        )
+        self.assertEqual(results, [("Spiel", "CD Projekt")])
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_people_keep_only_humans(self, fetch):
+        results = self.lookup(
+            fetch,
+            "people",
+            [page("Liste", 1, "Q1"), page("Roger Federer", 2, "Q2")],
+            {"Q1": entity(P31=["Q13406463"]), "Q2": entity(P31=["Q5"])},
+        )
+        self.assertEqual(results, [("Roger Federer", "")])
+
+    def test_import_rejects_foreign_hosts(self):
+        for url in [
+            "https://evil.example/a.png",
+            "http://covers.openlibrary.org/a.png",
+            "https://covers.openlibrary.org.evil.example/a.png",
+        ]:
+            response = self.client.post(self.URL, {"url": url})
+            self.assertEqual(response.status_code, 400, url)
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_import_rejects_redirect_to_foreign_host(self, fetch):
+        fetch.return_value = remote(location="https://evil.example/a.png")
+        response = self.client.post(
+            self.URL, {"url": "https://covers.openlibrary.org/a.png"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_import_rejects_non_images(self, fetch):
+        fetch.return_value = remote(
+            headers={"Content-Type": "text/html"}, content=b"<html>"
+        )
+        response = self.client.post(
+            self.URL, {"url": "https://covers.openlibrary.org/a.png"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    @patch("wintersehn.content.covers.fetch")
+    def test_import_stores_image_locally(self, fetch):
+        fetch.side_effect = [
+            remote(location="https://archive.org/download/a.jpg"),
+            remote(headers={"Content-Type": "image/png"}, content=png().read()),
+        ]
+        response = self.client.post(
+            self.URL, {"url": "https://covers.openlibrary.org/a.png"}
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertRegex(response.data["url"], r"/uploads/[0-9a-f]{32}\.png$")
 
 
 class RoleTests(APITestCase):
