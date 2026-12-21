@@ -396,13 +396,24 @@ export const useSearchStore = defineStore('search', () => {
     const current = ++latestSearch
     query.value = q
     const { providers, primary, complete } = await fetchStages(q, page, category)
-    const show = (body) => {
+    const show = (body, shown = { page, results: [] }) => {
       if (current !== latestSearch) return
-      result.value = { query: q, page, category, providers, ...body, done: !body.results.length }
+      const keys = new Set(shown.results.map(({ key }) => key))
+      const fresh = body.results.filter(({ key }) => !keys.has(key))
+      result.value = {
+        query: q,
+        category,
+        providers,
+        ...body,
+        page: shown.page,
+        results: [...shown.results, ...fresh],
+        done: !body.results.length,
+      }
       rateHosts(body.results)
     }
     if (primary.results.length) show(primary)
-    show(await complete)
+    const body = await complete
+    show(body, primary.results.length ? result.value : undefined)
   }
 
   async function similarImages(item, page) {
