@@ -5,9 +5,6 @@ use_default_settings:
       - duckduckgo images
       - duckduckgo videos
       - duckduckgo news
-      - startpage
-      - startpage images
-      - startpage news
       - wikipedia
       - wikicommons.images
       - wikicommons.videos
@@ -15,8 +12,6 @@ use_default_settings:
       - bing images
       - bing news
       - bing videos
-      - yahoo
-      - yahoo news
       - mwmbl
       - youtube
       - dailymotion
@@ -24,12 +19,6 @@ use_default_settings:
       - flickr
 
 engines:
-  - name: startpage
-    inactive: false
-  - name: startpage images
-    inactive: false
-  - name: startpage news
-    inactive: false
   - name: bing
     disabled: false
     inactive: false
@@ -40,12 +29,6 @@ engines:
     disabled: false
     inactive: false
   - name: bing videos
-    disabled: false
-    inactive: false
-  - name: yahoo
-    disabled: false
-    inactive: false
-  - name: yahoo news
     disabled: false
     inactive: false
   - name: mwmbl
