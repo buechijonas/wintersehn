@@ -4,5 +4,5 @@ Frontend for wintersehn.ch, the personal portfolio: dashboard, about, ethos, CV,
 
 ```sh
 npm install
-npm run dev   # http://localhost:5173
+npm run dev   # http://localhost:7121
 ```

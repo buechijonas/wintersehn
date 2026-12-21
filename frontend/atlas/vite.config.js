@@ -19,7 +19,7 @@ export default defineConfig({
 
   server: {
     host: '0.0.0.0',
-    port: 5169,
+    port: 7125,
     strictPort: true,
 
     fs: {

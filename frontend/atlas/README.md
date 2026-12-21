@@ -4,5 +4,5 @@ Frontend for atlas.wintersehn.ch, a place to learn and document. Institutions ho
 
 ```sh
 npm install
-npm run dev   # http://localhost:5169
+npm run dev   # http://localhost:7125
 ```

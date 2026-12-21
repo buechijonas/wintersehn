@@ -4,5 +4,5 @@ Frontend for lumon.wintersehn.ch, a personal overview of movies and series. Sear
 
 ```sh
 npm install
-npm run dev   # http://localhost:5177
+npm run dev   # http://localhost:7126
 ```
