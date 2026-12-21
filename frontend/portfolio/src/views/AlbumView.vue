@@ -1,9 +1,7 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="flex flex-col gap-4 pb-12 px-6 flex-1">
+  <ContentPage :title="album?.title ?? ''" :breadcrumbs="breadcrumbs">
     <CardGridSkeleton v-if="loading" :rows="1" />
-    <div v-else class="mx-auto w-full max-w-200">
-      <h2 class="text-xl my-4 text-center lg:text-left">{{ album?.title }}</h2>
+    <template v-else>
       <p v-if="!images.length" class="text-wntrs-muted">Noch keine Bilder in diesem Album.</p>
       <div v-else class="columns-2 sm:columns-3 lg:columns-4 gap-2">
         <img
@@ -15,21 +13,21 @@
           @click="openLightbox(imageIndex)"
         />
       </div>
-    </div>
-  </div>
+    </template>
+  </ContentPage>
 
   <ImageLightbox ref="lightbox" :images="images" />
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import CardGridSkeleton from '@core/components/common/CardGridSkeleton.vue'
 import ImageLightbox from '@core/components/common/ImageLightbox.vue'
 import countryAlbumRouteMixin from '@/mixins/countryAlbumRouteMixin.js'
 
 export default {
   name: 'AlbumView',
-  components: { BaseBreadcrumbs, CardGridSkeleton, ImageLightbox },
+  components: { ContentPage, CardGridSkeleton, ImageLightbox },
   mixins: [countryAlbumRouteMixin],
   computed: {
     images() {
@@ -38,7 +36,10 @@ export default {
     breadcrumbs() {
       return [
         { label: 'Länder', to: '/countries' },
-        { label: this.country?.label ?? '…', to: `/countries/${this.sectionIndex}/${this.itemIndex}` },
+        {
+          label: this.country?.label ?? '…',
+          to: `/countries/${this.sectionIndex}/${this.itemIndex}`,
+        },
         { label: this.album?.title ?? '…' },
       ]
     },
