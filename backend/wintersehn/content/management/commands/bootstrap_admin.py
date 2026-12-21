@@ -11,7 +11,6 @@ User = get_user_model()
 
 DEFAULT_USERNAME = "admin"
 DEFAULT_EMAIL = "admin@wintersehn.ch"
-DEFAULT_PASSWORD = "admin"
 ADMIN_ROLE_NAME = "Admin"
 
 
@@ -31,7 +30,7 @@ class Command(BaseCommand):
             "--email", default=os.environ.get("ADMIN_EMAIL", DEFAULT_EMAIL)
         )
         parser.add_argument(
-            "--password", default=os.environ.get("ADMIN_PASSWORD", DEFAULT_PASSWORD)
+            "--password", default=os.environ.get("ADMIN_PASSWORD") or None
         )
 
     def handle(self, *args, **options):
