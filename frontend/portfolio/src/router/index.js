@@ -12,6 +12,8 @@ import CvView from '@/views/CvView.vue'
 import CvSectionView from '@/views/CvSectionView.vue'
 import CountriesView from '@/views/CountriesView.vue'
 import CountryDetailView from '@/views/CountryDetailView.vue'
+import LiteratureView from '@/views/LiteratureView.vue'
+import LiteratureReviewView from '@/views/LiteratureReviewView.vue'
 import AlbumView from '@/views/AlbumView.vue'
 import ProjectsView from '@/views/ProjectsView.vue'
 import EngineeringView from '@/views/EngineeringView.vue'
@@ -30,6 +32,9 @@ import AdminCountriesView from '@/views/AdminCountriesView.vue'
 import AdminCountriesItemCreateView from '@/views/AdminCountriesItemCreateView.vue'
 import AdminCountryAlbumsView from '@/views/AdminCountryAlbumsView.vue'
 import AdminAlbumEditView from '@/views/AdminAlbumEditView.vue'
+import AdminLiteratureView from '@/views/AdminLiteratureView.vue'
+import AdminLiteratureItemCreateView from '@/views/AdminLiteratureItemCreateView.vue'
+import AdminLiteratureReviewView from '@/views/AdminLiteratureReviewView.vue'
 import AdminCvView from '@/views/AdminCvView.vue'
 import AdminCvSectionView from '@/views/AdminCvSectionView.vue'
 import AdminCvEntryCreateView from '@/views/AdminCvEntryCreateView.vue'
@@ -82,13 +87,23 @@ const router = createRouter({
       path: '/news',
       name: 'news',
       component: NewsSectionView,
-      meta: { section: 'news', activeNavigation: 'news' },
+      meta: {
+        section: 'news',
+        requiresAuth: true,
+        permission: 'can_view_news',
+        activeNavigation: 'news',
+      },
     },
     {
       path: '/apps',
       name: 'apps',
       component: NewsSectionView,
-      meta: { section: 'apps', activeNavigation: 'dashboard' },
+      meta: {
+        section: 'apps',
+        requiresAuth: true,
+        permission: 'can_view_news',
+        activeNavigation: 'dashboard',
+      },
     },
     { path: '/news/news', redirect: '/news' },
     { path: '/news/apps', redirect: '/apps' },
@@ -144,6 +159,26 @@ const router = createRouter({
         requiresAuth: true,
         permission: 'can_view_countries',
         activeNavigation: 'countries',
+      },
+    },
+    {
+      path: '/literature',
+      name: 'literature',
+      component: LiteratureView,
+      meta: {
+        requiresAuth: true,
+        permission: 'can_view_literature',
+        activeNavigation: 'literature',
+      },
+    },
+    {
+      path: '/literature/:section/:item',
+      name: 'literature-review',
+      component: LiteratureReviewView,
+      meta: {
+        requiresAuth: true,
+        permission: 'can_view_literature',
+        activeNavigation: 'literature',
       },
     },
     {
@@ -255,6 +290,24 @@ const router = createRouter({
       meta: { requiresAuth: true, permission: 'can_view_admin', activeNavigation: 'admin' },
     },
     {
+      path: '/admin/literature',
+      name: 'admin-literature',
+      component: AdminLiteratureView,
+      meta: { requiresAuth: true, permission: 'can_view_admin', activeNavigation: 'admin' },
+    },
+    {
+      path: '/admin/literature/:section/create',
+      name: 'admin-literature-item-create',
+      component: AdminLiteratureItemCreateView,
+      meta: { requiresAuth: true, permission: 'can_view_admin', activeNavigation: 'admin' },
+    },
+    {
+      path: '/admin/literature/:section/:item',
+      name: 'admin-literature-review',
+      component: AdminLiteratureReviewView,
+      meta: { requiresAuth: true, permission: 'can_view_admin', activeNavigation: 'admin' },
+    },
+    {
       path: '/admin/cv',
       name: 'admin-cv',
       component: AdminCvView,
@@ -361,6 +414,8 @@ const PAGE_TITLES = {
   countries: 'Länder',
   'country-detail': 'Länder',
   'album-detail': 'Länder',
+  literature: 'Literatur',
+  'literature-review': 'Rezension',
   projects: 'Projekte',
   impressum: 'Impressum',
   privacy: 'Datenschutzerklärung',
@@ -379,6 +434,9 @@ const PAGE_TITLES = {
   'admin-countries-item-create': 'Neuer Eintrag',
   'admin-country-albums': 'Alben',
   'admin-album-edit': 'Album',
+  'admin-literature': 'Literatur',
+  'admin-literature-item-create': 'Neuer Eintrag',
+  'admin-literature-review': 'Rezension',
   'admin-cv': 'Lebenslauf',
   'admin-cv-entry-create': 'Neuer Eintrag',
   'admin-cv-section': 'Lebenslauf',

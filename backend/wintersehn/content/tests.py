@@ -349,6 +349,23 @@ class SiteContentTests(APITestCase):
             "address": {"lines": ["Wintersehn", "Bern"]},
             "article": [{"slug": "start", "body": "**Hallo** <script>x</script>"}],
             "cv": [{"title": "Werdegang"}],
+            "news": [],
+            "literature": [
+                {
+                    "key": "books",
+                    "title": "Bücher",
+                    "subtitle": "Autor",
+                    "items": [
+                        {
+                            "slug": "dune",
+                            "name": "Dune",
+                            "subtitle": "Frank Herbert",
+                            "thumbnail": "",
+                            "body": "**Stark** <script>x</script>",
+                        }
+                    ],
+                }
+            ],
             "engineering": [{"title": "Architektur"}],
             "media": [
                 {"title": "Öffentlich", "items": []},
@@ -384,6 +401,35 @@ class SiteContentTests(APITestCase):
         self.assertEqual(self.client.get("/api/content/article/").status_code, 403)
         self.client.force_authenticate(create_user("viewer", "view_article"))
         self.assertEqual(self.client.get("/api/content/article/").status_code, 200)
+
+    def test_news_needs_permission(self):
+        self.assertEqual(self.client.get("/api/content/news/").status_code, 403)
+        self.client.force_authenticate(create_user("viewer", "view_news"))
+        self.assertEqual(self.client.get("/api/content/news/").status_code, 200)
+
+    def test_literature_needs_permission(self):
+        self.assertEqual(self.client.get("/api/content/literature/").status_code, 403)
+        self.client.force_authenticate(create_user("viewer", "view_literature"))
+        self.assertEqual(self.client.get("/api/content/literature/").status_code, 200)
+
+    def test_literature_markdown_is_rendered_safely(self):
+        self.client.force_authenticate(create_user("viewer", "view_literature"))
+        response = self.client.get("/api/content/literature/")
+        self.assertEqual(
+            response.data["html"], {"books": {"dune": "<p><strong>Stark</strong> </p>"}}
+        )
+
+    def test_literature_editing_needs_permission(self):
+        self.client.force_authenticate(create_user("viewer", "view_literature"))
+        response = self.client.put(
+            "/api/content/literature/", {"data": []}, format="json"
+        )
+        self.assertEqual(response.status_code, 403)
+        self.client.force_authenticate(create_user("editor", "change_literature"))
+        response = self.client.put(
+            "/api/content/literature/", {"data": []}, format="json"
+        )
+        self.assertEqual(response.status_code, 200)
 
     def test_media_hides_work_groups_without_permission(self):
         titles = [

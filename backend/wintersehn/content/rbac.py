@@ -8,6 +8,7 @@ MANAGED_PERMISSIONS = [
     "view_monolith",
     "view_engineering",
     "view_article",
+    "view_news",
     "change_sitecontent",
     *[
         f"{verb}_{key}"
