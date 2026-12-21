@@ -1,14 +1,10 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
-    <header class="flex flex-col gap-4">
-      <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">
-        {{ section?.label }}
-      </h1>
+  <ContentPage :title="section?.label ?? ''" :breadcrumbs="breadcrumbs">
+    <template #header>
       <p v-if="section?.description" class="max-w-150 text-lg text-wntrs-slate">
         {{ section.description }}
       </p>
-    </header>
+    </template>
 
     <div v-if="loading" class="flex flex-col gap-4">
       <div class="skeleton h-6 w-32"></div>
@@ -79,11 +75,11 @@
         </section>
       </template>
     </template>
-  </div>
+  </ContentPage>
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import BaseCard from '@core/components/common/BaseCard.vue'
 import { countries } from '@core/assets/images.js'
 import CountryMapPanel from '@/components/common/CountryMapPanel.vue'
@@ -93,7 +89,7 @@ import { useFootprintStore } from '@/stores/footprint.js'
 
 export default {
   name: 'NewsSectionView',
-  components: { BaseBreadcrumbs, BaseCard, CountryMapPanel, RecommendationCard },
+  components: { ContentPage, BaseCard, CountryMapPanel, RecommendationCard },
   data() {
     return { countries }
   },

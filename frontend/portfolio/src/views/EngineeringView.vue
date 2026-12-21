@@ -1,29 +1,25 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
+  <ContentPage :title="intro?.title ?? ''" :breadcrumbs="breadcrumbs">
+    <template v-if="intro" #header>
+      <p class="max-w-150 text-lg text-wntrs-slate">{{ intro.text }}</p>
+      <BaseButton
+        v-if="intro.link"
+        class="self-start"
+        :href="intro.link.url"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <AppIcon name="share-square" />
+        {{ intro.link.label }}
+      </BaseButton>
+    </template>
+
     <div v-if="loading" class="flex flex-col gap-4">
       <div v-for="row in 4" :key="row" class="skeleton h-32 w-full"></div>
     </div>
 
     <section v-for="section in sections" :key="section.title" class="flex flex-col gap-4">
-      <template v-if="section.kind === 'intro'">
-        <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">
-          {{ section.title }}
-        </h1>
-        <p class="max-w-150 text-lg text-wntrs-slate">{{ section.text }}</p>
-        <BaseButton
-          v-if="section.link"
-          class="self-start"
-          :href="section.link.url"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <AppIcon name="share-square" />
-          {{ section.link.label }}
-        </BaseButton>
-      </template>
-
-      <template v-else-if="section.kind === 'group'">
+      <template v-if="section.kind === 'group'">
         <div class="divider mt-4 mb-0 font-display text-2xl font-bold text-wntrs-title">
           {{ section.title }}
         </div>
@@ -149,12 +145,12 @@
         <CodeSnippet :file="section.file" :url="section.url" :code="section.code" />
       </template>
     </section>
-  </div>
+  </ContentPage>
 </template>
 
 <script>
 import AppIcon from '@core/components/common/AppIcon.vue'
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import BaseButton from '@core/components/common/BaseButton.vue'
 import BaseCard from '@core/components/common/BaseCard.vue'
 import { useContentStore } from '@core/stores/content.js'
@@ -166,7 +162,7 @@ export default {
   name: 'EngineeringView',
   components: {
     AppIcon,
-    BaseBreadcrumbs,
+    ContentPage,
     BaseButton,
     BaseCard,
     CodeSnippet,
@@ -185,8 +181,13 @@ export default {
     loading() {
       return !this.contentStore.items.engineering
     },
+    intro() {
+      return this.contentStore.items.engineering?.data.find((section) => section.kind === 'intro')
+    },
     sections() {
-      return this.contentStore.items.engineering?.data ?? []
+      return (this.contentStore.items.engineering?.data ?? []).filter(
+        (section) => section.kind !== 'intro',
+      )
     },
   },
   mounted() {

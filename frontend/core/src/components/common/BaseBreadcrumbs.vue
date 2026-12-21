@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="!app.hideBreadcrumbs"
-    class="flex items-center justify-between gap-4"
+    class="flex shrink-0 items-center justify-between gap-4"
     :class="
       app.layout === 'sidebar'
         ? 'min-h-12 px-6 pt-4'

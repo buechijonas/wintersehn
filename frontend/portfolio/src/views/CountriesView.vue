@@ -1,7 +1,6 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="flex flex-col gap-4 pb-12 px-6 flex-1">
-    <div class="mx-auto w-full max-w-200 flex flex-col gap-4 pt-4">
+  <ContentPage title="Länder" :breadcrumbs="breadcrumbs">
+    <div class="flex flex-col gap-4">
       <p v-if="error" class="text-error text-sm">{{ error }}</p>
       <template v-if="loading">
         <div class="skeleton h-20 w-full"></div>
@@ -22,11 +21,11 @@
       :title="activeSection.title"
       :items="activeSection.countries"
     />
-  </div>
+  </ContentPage>
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import CardCategory from '@/components/common/CardCategory.vue'
 import CountryMapPanel from '@/components/common/CountryMapPanel.vue'
 import DestinationCard from '@/components/common/DestinationCard.vue'
@@ -36,7 +35,7 @@ import { useCountriesStore } from '@/stores/countries.js'
 export default {
   name: 'CountriesView',
   components: {
-    BaseBreadcrumbs,
+    ContentPage,
     CardCategory,
     CountryMapPanel,
     DestinationCard,

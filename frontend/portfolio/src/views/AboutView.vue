@@ -1,7 +1,5 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
-    <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">Über mich</h1>
+  <ContentPage title="Über mich" :breadcrumbs="breadcrumbs">
     <div v-if="loading" class="flex max-w-150 flex-col gap-4">
       <div v-for="row in 5" :key="row" class="skeleton h-6 w-full"></div>
     </div>
@@ -14,17 +12,17 @@
         </dd>
       </template>
     </dl>
-  </div>
+  </ContentPage>
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import { countries } from '@core/assets/images.js'
 import { useContentStore } from '@core/stores/content.js'
 
 export default {
   name: 'AboutView',
-  components: { BaseBreadcrumbs },
+  components: { ContentPage },
   data() {
     return {
       countries,

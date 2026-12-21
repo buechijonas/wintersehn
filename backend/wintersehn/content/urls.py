@@ -19,6 +19,11 @@ urlpatterns = router.urls + [
         name="content-markdown-preview",
     ),
     path(
+        "literature/covers/",
+        views.LiteratureCoverViewSet.as_view({"get": "list", "post": "create"}),
+        name="literature-covers",
+    ),
+    path(
         "images/<str:name>/",
         views.ImageViewSet.as_view({"get": "retrieve"}),
         name="content-image",

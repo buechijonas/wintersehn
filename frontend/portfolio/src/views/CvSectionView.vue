@@ -1,10 +1,5 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
-    <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">
-      {{ section?.label }}
-    </h1>
-
+  <ContentPage :title="section?.label ?? ''" :breadcrumbs="breadcrumbs">
     <p v-if="!section?.timeline?.length" class="text-wntrs-muted">Inhalt folgt in Kürze.</p>
 
     <ol v-else class="-my-8 flex flex-col">
@@ -56,11 +51,11 @@
         </div>
       </li>
     </ol>
-  </div>
+  </ContentPage>
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import BaseButton from '@core/components/common/BaseButton.vue'
 import AppIcon from '@core/components/common/AppIcon.vue'
 import { flats } from '@core/assets/images.js'
@@ -68,7 +63,7 @@ import { useContentStore } from '@core/stores/content.js'
 
 export default {
   name: 'CvSectionView',
-  components: { BaseBreadcrumbs, BaseButton, AppIcon },
+  components: { ContentPage, BaseButton, AppIcon },
   data() {
     return { flats }
   },
