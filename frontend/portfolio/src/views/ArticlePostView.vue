@@ -1,27 +1,23 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <article class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
-    <template v-if="post">
-      <header class="flex flex-col gap-4">
-        <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">
-          {{ post.title }}
-        </h1>
-        <p
-          v-if="post.description"
-          class="max-w-150 text-lg text-wntrs-slate"
-          v-html="linkifyHtml(post.description)"
-        ></p>
-        <div class="flex items-center gap-3">
-          <img class="size-10" :src="authorAvatarSrc" alt="" />
-          <div>
-            <p>{{ post.author }}</p>
-            <p v-if="post.publishedAt" class="text-sm text-wntrs-slate">
-              {{ publishedAtLabel }}
-            </p>
-          </div>
+  <ContentPage tag="article" :title="post?.title ?? ''" :breadcrumbs="breadcrumbs">
+    <template v-if="post" #header>
+      <p
+        v-if="post.description"
+        class="max-w-150 text-lg text-wntrs-slate"
+        v-html="linkifyHtml(post.description)"
+      ></p>
+      <div class="flex items-center gap-3">
+        <img class="size-10" :src="authorAvatarSrc" alt="" />
+        <div>
+          <p>{{ post.author }}</p>
+          <p v-if="post.publishedAt" class="text-sm text-wntrs-slate">
+            {{ publishedAtLabel }}
+          </p>
         </div>
-      </header>
+      </div>
+    </template>
 
+    <template v-if="post">
       <img
         v-if="post.thumbnail"
         :src="post.thumbnail"
@@ -33,16 +29,15 @@
     </template>
 
     <div v-else class="flex flex-col gap-4">
-      <div class="skeleton h-12 w-3/4"></div>
       <div class="skeleton h-4 w-full"></div>
       <div class="skeleton h-4 w-full"></div>
       <div class="skeleton h-64 w-full"></div>
     </div>
-  </article>
+  </ContentPage>
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import MarkdownContent from '@core/components/common/MarkdownContent.vue'
 import { profiles } from '@core/assets/images.js'
 import { icons } from '@core/assets/icons.js'
@@ -51,7 +46,7 @@ import { linkifyHtml } from '@core/lib/linkify.js'
 
 export default {
   name: 'ArticlePostView',
-  components: { BaseBreadcrumbs, MarkdownContent },
+  components: { ContentPage, MarkdownContent },
   computed: {
     contentStore() {
       return useContentStore()

@@ -1,8 +1,5 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
-    <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">Artikel</h1>
-
+  <ContentPage title="Artikel" :breadcrumbs="breadcrumbs">
     <div v-if="loading" class="flex flex-col gap-10">
       <div v-for="row in 3" :key="row" class="skeleton h-24 w-full"></div>
     </div>
@@ -25,18 +22,18 @@
         </RouterLink>
       </li>
     </ul>
-  </div>
+  </ContentPage>
 </template>
 
 <script>
 import { RouterLink } from 'vue-router'
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import { useContentStore } from '@core/stores/content.js'
 import { squareImage } from '@core/lib/image.js'
 
 export default {
   name: 'ArticleView',
-  components: { RouterLink, BaseBreadcrumbs },
+  components: { RouterLink, ContentPage },
   data() {
     return {
       breadcrumbs: [{ label: 'Artikel', to: '/' }],

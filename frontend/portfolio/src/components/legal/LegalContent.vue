@@ -1,5 +1,5 @@
 <template>
-  <LegalPage :title="page.title">
+  <div class="flex max-w-150 flex-col gap-10">
     <MarkdownContent :html="html" />
     <LegalIllustration
       v-if="page.illustration"
@@ -17,11 +17,10 @@
         Zustimmen
       </BaseButton>
     </div>
-  </LegalPage>
+  </div>
 </template>
 
 <script>
-import LegalPage from '@/components/layout/LegalPage.vue'
 import LegalIllustration from '@/components/legal/LegalIllustration.vue'
 import BaseButton from '@core/components/common/BaseButton.vue'
 import CancelButton from '@core/components/common/CancelButton.vue'
@@ -32,7 +31,6 @@ import { useAuthStore } from '@core/stores/auth.js'
 export default {
   name: 'LegalContent',
   components: {
-    LegalPage,
     LegalIllustration,
     BaseButton,
     CancelButton,

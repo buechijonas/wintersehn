@@ -1,7 +1,5 @@
 <template>
-  <BaseBreadcrumbs :items="breadcrumbs" />
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-12 px-6 pt-4 pb-16">
-    <h1 class="font-display text-5xl font-bold tracking-tighter text-wntrs-title">Literatur</h1>
+  <ContentPage title="Literatur" :breadcrumbs="breadcrumbs">
     <CardGridSkeleton v-if="loading" :rows="1" />
     <template v-else>
       <div v-for="section in filledSections" :key="section.key">
@@ -17,18 +15,18 @@
       </div>
       <p v-if="!filledSections.length" class="text-wntrs-muted">Noch keine Einträge vorhanden.</p>
     </template>
-  </div>
+  </ContentPage>
 </template>
 
 <script>
-import BaseBreadcrumbs from '@core/components/common/BaseBreadcrumbs.vue'
+import ContentPage from '@/components/layout/ContentPage.vue'
 import CardGridSkeleton from '@core/components/common/CardGridSkeleton.vue'
 import LiteratureCard from '@/components/common/LiteratureCard.vue'
 import literatureRouteMixin from '@/mixins/literatureRouteMixin.js'
 
 export default {
   name: 'LiteratureView',
-  components: { BaseBreadcrumbs, CardGridSkeleton, LiteratureCard },
+  components: { ContentPage, CardGridSkeleton, LiteratureCard },
   mixins: [literatureRouteMixin],
   data() {
     return {
