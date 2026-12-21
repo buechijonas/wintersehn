@@ -35,5 +35,19 @@ export const useContentStore = defineStore('content', () => {
     return response.url
   }
 
-  return { items, fetchContent, saveContent, uploadImage }
+  async function searchCovers(section, q) {
+    const params = new URLSearchParams({ section, q })
+    return request(`/api/content/literature/covers/?${params}`, 'Cover-Suche fehlgeschlagen.')
+  }
+
+  async function importCover(url) {
+    const response = await request(
+      '/api/content/literature/covers/',
+      'Cover konnte nicht übernommen werden.',
+      json('POST', { url }),
+    )
+    return response.url
+  }
+
+  return { items, fetchContent, saveContent, uploadImage, searchCovers, importCover }
 })

@@ -15,6 +15,11 @@ class UploadPermission(BasePermission):
         return SiteContent.can_upload(request.user)
 
 
+class LiteratureEditPermission(BasePermission):
+    def has_permission(self, request, view):
+        return SiteContent.can_edit(request.user, "literature")
+
+
 class CountriesPermission(BasePermission):
     def has_permission(self, request, view):
         verb = "view" if request.method in SAFE_METHODS else "change"

@@ -33,6 +33,9 @@
                 label="Ändern"
                 @uploaded="(urls) => persistItem({ thumbnail: urls[0] })"
               />
+              <BaseButton v-if="canEdit" type="button" @click="searchingCover = !searchingCover">
+                Cover suchen
+              </BaseButton>
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-2">
               <input
@@ -54,6 +57,13 @@
               />
             </div>
           </div>
+          <LiteratureCoverSearch
+            v-if="searchingCover"
+            :section="section.key"
+            :query="item.name"
+            class="mt-4"
+            @picked="onCoverPicked"
+          />
         </BaseCard>
 
         <MarkdownEditor
@@ -77,6 +87,7 @@ import AppIcon from '@core/components/common/AppIcon.vue'
 import ImageUploadField from '@core/components/common/ImageUploadField.vue'
 import MarkdownContent from '@core/components/common/MarkdownContent.vue'
 import MarkdownEditor from '@core/components/common/MarkdownEditor.vue'
+import LiteratureCoverSearch from '@/components/common/LiteratureCoverSearch.vue'
 import { squareImage } from '@core/lib/image.js'
 import { useAuthStore } from '@core/stores/auth.js'
 import asyncActionMixin from '@core/mixins/asyncActionMixin.js'
@@ -90,6 +101,7 @@ export default {
     BaseButton,
     AppIcon,
     ImageUploadField,
+    LiteratureCoverSearch,
     MarkdownContent,
     MarkdownEditor,
   },
@@ -97,6 +109,7 @@ export default {
   data() {
     return {
       body: '',
+      searchingCover: false,
     }
   },
   computed: {
@@ -141,6 +154,10 @@ export default {
       const trimmed = value.trim()
       if (trimmed === (this.item[field] ?? '')) return
       this.persistItem({ [field]: trimmed })
+    },
+    async onCoverPicked({ thumbnail }) {
+      await this.persistItem({ thumbnail })
+      this.searchingCover = false
     },
     saveBody() {
       this.persistItem({ body: this.body })
